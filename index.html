@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRAPPED 2026 · Сезон в коде</title>
+<meta name="description" content="Мои итоги 2026: 2 826 запросов, 432 часа, 469 AI-агентов и один босс по имени Roblox Final Game.">
+<meta property="og:title" content="WRAPPED 2026 · Сезон в коде">
+<meta property="og:description" content="2 826 запросов, 432 часа, 469 AI-агентов. Press start.">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800;900&family=Fira+Sans:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--ink:#f2f0ea;--red:#ff2a1a;--gray:#8d8a83;--line:#2c2c2c;--panel:#141414}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:'Fira Sans',system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent;user-select:none}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.red{color:var(--red)}
+
+/* background stage number */
+.bgnum{position:fixed;right:-2vw;bottom:-14vh;z-index:0;font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:78vh;line-height:1;
+  color:transparent;-webkit-text-stroke:2px #1f1f1f;pointer-events:none}
+#flash{position:fixed;inset:0;z-index:60;background:var(--ink);mix-blend-mode:difference;opacity:0;pointer-events:none}
+#flash.on{animation:flash .22s steps(2) 1}
+@keyframes flash{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* HUD */
+.hud{position:fixed;left:0;right:0;top:0;z-index:30;padding:max(12px,env(safe-area-inset-top)) 18px 0;display:flex;flex-direction:column;gap:12px;pointer-events:none;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.segs{display:flex;gap:4px}
+.seg{flex:1;height:3px;background:#2a2a2a;overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--ink)}
+.seg.done i{width:100%}
+.seg.run i{animation:fill linear forwards}
+body.paused .seg.run i{animation-play-state:paused}
+@keyframes fill{from{width:0}to{width:100%}}
+.hudrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hudl,.hudr{display:flex;align-items:center;gap:14px}
+.lvl{background:var(--red);color:#000;padding:5px 8px}
+.xp{width:110px;height:6px;background:#2a2a2a}
+.xp i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s}
+.hbtn{pointer-events:auto;border:1px solid #4a4a4a;padding:7px 10px;min-width:44px;min-height:34px;letter-spacing:.08em}
+.hbtn:hover{border-color:var(--ink)}
+.hud,.hint{opacity:0;transition:opacity .4s}
+body.started .hud,body.started .hint{opacity:1}
+body.last .hint{opacity:0}
+.hint{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#5d5b56;z-index:30;pointer-events:none}
+
+/* slides */
+#stage{position:fixed;inset:0;z-index:10}
+.slide{position:absolute;inset:0;display:flex;padding:88px 22px 56px;visibility:hidden;opacity:0;overflow-y:auto;scrollbar-width:none}
+.slide::-webkit-scrollbar{display:none}
+.slide.active{visibility:visible;opacity:1}
+.wrap{width:100%;max-width:1120px;margin:auto;display:flex;flex-direction:column;gap:clamp(14px,2.4vh,26px)}
+.center{align-items:center;text-align:center}
+#stage.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97) 1}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(6px,-2px)}30%,50%,70%{transform:translate(-10px,3px) rotate(-.4deg)}40%,60%{transform:translate(10px,-3px) rotate(.4deg)}}
+
+.in{opacity:0;transform:translateY(18px)}
+.active .in{animation:rise .45s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.pop{opacity:0;transform:scale(.6)}
+.active .pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:var(--d,0s)}
+@keyframes pop{to{opacity:1;transform:none}}
+.pulse{transition:scale .1s ease-out;transform-origin:left center}
+.center .pulse{transform-origin:center}
+body.beat .pulse{scale:1.03}
+
+.tag{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.tag::before{content:"";width:10px;height:10px;background:var(--red);flex:none}
+.center .tag{justify-content:center}
+.h{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(40px,7.5vw,104px);line-height:.9;letter-spacing:-.005em}
+.num{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:clamp(110px,26vw,340px);line-height:.8;letter-spacing:-.02em}
+.sub{font-weight:500;font-size:clamp(16px,1.9vw,22px);line-height:1.45;max-width:760px;color:#d9d6cf}
+.sub b{color:var(--ink);font-weight:700}
+.dim{color:var(--gray)}
+.rule{height:1px;background:var(--line);width:100%}
+
+.box{border:1px solid var(--line);background:var(--panel);padding:16px 18px}
+.box.hot{border-top:3px solid var(--red)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.stat .v{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:clamp(34px,4.4vw,58px);line-height:1;white-space:nowrap}
+.stat .l{font-size:13px;color:var(--gray);margin-top:8px;font-weight:600;line-height:1.35}
+svg.spr{image-rendering:pixelated;shape-rendering:crispEdges;display:block}
+
+/* title */
+.logo{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:clamp(88px,19vw,250px);line-height:.8;letter-spacing:-.02em}
+.logo span{color:var(--red)}
+.start{pointer-events:auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:.2em;padding:20px 34px;background:var(--red);color:#000;min-height:56px}
+.start:hover{background:var(--ink)}
+.start .blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.credits{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:#5d5b56}
+
+/* terminal */
+.term{font-size:clamp(13px,1.7vw,18px);line-height:1.8;min-height:250px;white-space:pre-wrap}
+.term .ok{color:var(--ink);font-weight:700} .term .c{color:var(--gray)} .term .p{color:var(--red)}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--red);vertical-align:-3px;animation:blink .6s steps(2) infinite}
+.load{height:6px;background:#2a2a2a}
+.load i{display:block;height:100%;width:0;background:var(--red)}
+.active .load i{animation:fill 3.4s steps(16) forwards}
+
+/* equalizer */
+.eq{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;align-items:end;height:clamp(150px,26vh,260px)}
+.eq i{display:block;height:100%;background:#4a4844;transform-origin:bottom;transform:scaleY(0);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.active .eq i{transform:scaleY(var(--s))}
+body.beat .active .eq i{transform:scaleY(calc(var(--s) * 1.1))}
+.eq i.peak{background:var(--red)}
+.eq i.zero{background:#222}
+.eqx{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gray);margin-top:-6px}
+
+/* leaderboard */
+.lb{display:flex;flex-direction:column}
+.lbr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rk{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:40px;line-height:1;color:#4a4844}
+.lbr:first-child .rk{color:var(--red)}
+.lbn{font-weight:700;font-size:clamp(15px,1.8vw,21px);line-height:1.2}
+.lbt{height:4px;background:#222;margin-top:8px}
+.lbt i{display:block;height:100%;width:0;background:var(--ink);transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.lbr:first-child .lbt i{background:var(--red)}
+.lbv{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;white-space:nowrap}
+
+/* boss */
+.bossrow{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.hp{flex:1;min-width:240px}
+.hpname{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.14em}
+.hpbar{height:22px;background:#222;margin-top:10px;position:relative}
+.hpbar i{display:block;height:100%;width:100%;background:var(--red);transition:width .2s steps(5)}
+.boss{position:relative}
+.boss.hit{animation:hit .16s 1}
+@keyframes hit{50%{transform:translate(8px,-4px);filter:invert(1)}}
+.dmg{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;color:var(--ink);background:#000;padding:3px 6px;animation:dmg .8s ease-out forwards;pointer-events:none;white-space:nowrap}
+@keyframes dmg{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-60px)}}
+.ko{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:clamp(90px,16vw,220px);line-height:.8;color:var(--red);opacity:0;transform:scale(2.4);align-self:flex-start}
+.ko.on{animation:ko .3s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes ko{to{opacity:1;transform:none}}
+
+/* loot */
+.chest{position:relative;width:min(220px,46vw);margin:0 auto}
+.chest .lid{transform-origin:6% 100%;transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.chest.open .lid{transform:rotate(-24deg) translateY(-10px)}
+.inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,46%),1fr));gap:8px;width:100%}
+.item{border:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.item .q{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--gray)}
+.item .n{font-weight:700;font-size:15px}
+.item.rare{border-color:var(--red)} .item.rare .q{color:var(--red)}
+
+/* party */
+.army{display:grid;grid-template-columns:repeat(auto-fill,minmax(9px,1fr));gap:3px}
+.army i{display:block;aspect-ratio:1;background:#5d5b56;opacity:0}
+.active .army i{animation:on .2s steps(1) forwards}
+@keyframes on{to{opacity:1}}
+.army i.v{background:var(--ink)} .army i.l{background:var(--red)}
+
+/* skill tree */
+.tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tline{position:absolute;left:10%;right:10%;top:31px;height:2px;background:#2a2a2a}
+.tline i{display:block;height:100%;width:0;background:var(--red);transition:width .4s steps(6)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;opacity:.25;transition:opacity .25s}
+.node.on{opacity:1}
+.node .orb{width:64px;height:64px;border:2px solid #4a4844;background:var(--bg);display:flex;align-items:center;justify-content:center;
+  font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:26px}
+.node.on .orb{background:var(--red);color:#000;border-color:var(--red);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.node .dt{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--gray)}
+.node .nm{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(18px,2vw,26px);line-height:1}
+.node .ds{font-size:13px;color:#cfccc5;line-height:1.4}
+.node .un{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--red);line-height:1.5}
+@media (max-width:760px){
+  .tree{grid-template-columns:1fr;gap:12px}
+  .tline{left:31px;right:auto;top:10px;bottom:10px;width:2px;height:auto}
+  .tline i{width:100%!important;height:var(--h,0);transition:height .4s steps(6)}
+  .node{flex-direction:row;text-align:left;align-items:flex-start;gap:14px}
+  .node .orb{width:56px;height:56px;flex:none;font-size:22px}
+  .node .txt{display:flex;flex-direction:column;gap:4px}
+}
+@media (min-width:761px){.node .txt{display:contents}}
+
+/* charts */
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.mtitle{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--gray)}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;height:140px;margin-top:14px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
+.bars i{display:block;background:#4a4844;height:0;transition:height .8s cubic-bezier(.2,1.1,.4,1)}
+.bars i.top{background:var(--red)}
+.bars span{font-family:'JetBrains Mono',monospace;font-size:10px;text-align:center;color:var(--gray)}
+.bars em{font-style:normal;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;text-align:center}
+
+/* achievements */
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px}
+.badge{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:12px 14px;opacity:0;transform:translateX(-24px)}
+.badge.on{animation:pop .3s cubic-bezier(.2,1.4,.4,1) forwards}
+.badge.on:last-child{border-color:var(--red)}
+.badge .ic{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center}
+.badge .t{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;line-height:1.4}
+.badge .d{font-size:13px;color:var(--gray);line-height:1.35;margin-top:3px}
+.toast{position:fixed;right:18px;top:90px;z-index:35;display:flex;gap:12px;align-items:center;background:var(--ink);color:#000;
+  padding:10px 14px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;letter-spacing:.1em;transform:translateX(130%);transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.toast.on{transform:none}
+
+/* cheat codes */
+.codes{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+.code{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;text-transform:uppercase;padding:8px 14px;border:1px solid #4a4844;line-height:1}
+.code sup{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--red);margin-left:8px;vertical-align:.9em}
+
+/* final */
+.card{border:1px solid var(--line);border-top:4px solid var(--red);background:var(--panel);padding:clamp(18px,3vw,32px);display:grid;gap:26px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+@media (max-width:640px){.card{grid-template-columns:1fr}}
+.rank{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;font-size:clamp(150px,22vw,280px);line-height:.78;color:var(--red);text-align:center}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+.sheet div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-weight:600;font-size:clamp(13px,1.4vw,15px);color:var(--gray)}
+.sheet b{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);white-space:nowrap}
+.again{pointer-events:auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.16em;padding:16px 24px;background:var(--ink);color:#000;align-self:flex-start;min-height:48px}
+.again:hover{background:var(--red)}
+.src{font-size:12px;color:#5d5b56;line-height:1.5;max-width:760px}
+
+@media (max-width:640px){
+  .slide{padding:84px 16px 44px}
+  .xp{width:60px}
+  .hud{font-size:10px}
+  .term{min-height:200px}
+  .lbr{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}
+  .rk{font-size:28px}
+  .lbv{font-size:11px}
+  .mini{gap:10px}
+  .mini > .box:nth-child(3){display:none}
+  .bars{height:72px;margin-top:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid.one{grid-template-columns:1fr}
+  .box{padding:12px}
+  .stat .v{font-size:32px}
+  .stat .l{font-size:12px}
+  .toast{top:auto;bottom:44px;right:12px;left:12px}
+  .bgnum{font-size:60vh}
+}
+@media (prefers-reduced-motion:reduce){#flash.on,#stage.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="bgnum" id="bgnum">26</div>
+<div id="flash"></div>
+
+<div class="hud">
+  <div class="segs" id="segs"></div>
+  <div class="hudrow">
+    <div class="hudl"><span class="lvl" id="lvl">LVL 1</span><span id="pname">PLAYER 1</span><span class="xp"><i id="xp"></i></span></div>
+    <div class="hudr"><span id="stg">01/16</span>
+      <button class="hbtn" id="bPause" aria-label="Пауза">II</button>
+      <button class="hbtn" id="bMute" aria-label="Звук">SND</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toastIc"></span><span id="toastTx">ACHIEVEMENT</span></div>
+<div class="hint">СТРЕЛКИ / ТАП · ПРОБЕЛ — ПАУЗА · M — ЗВУК</div>
+
+<main id="stage">
+
+<!-- 0 TITLE -->
+<section class="slide active" data-i="0">
+  <div class="wrap center">
+    <div class="tag">Сезон 04.08 — 09.12.2026</div>
+    <div class="logo">WRAPPED<br><span>2026</span></div>
+    <p class="sub">2 826 запросов. 469 агентов. Один босс.<br>Звук обязателен: внутри бразильский фонк.</p>
+    <button class="start" id="bStart">PRESS START<span class="blink">_</span></button>
+    <div class="credits">1 PLAYER · 16 STAGES · 130 BPM</div>
+  </div>
+</section>
+
+<!-- 1 LOADING -->
+<section class="slide" data-i="1">
+  <div class="wrap">
+    <div class="tag">Loading save file</div>
+    <div class="box term mono" id="term"></div>
+    <div class="load"><i></i></div>
+  </div>
+</section>
+
+<!-- 2 PROMPTS -->
+<section class="slide" data-i="2">
+  <div class="wrap">
+    <div class="tag in">+XP за каждый запрос</div>
+    <div class="num pulse in" style="--d:.05s" data-count="2826">0</div>
+    <div class="h in" style="--d:.15s">запросов <span class="red">агенту</span></div>
+    <p class="sub in" style="--d:.3s">Это <b>725 923 символа</b>, около 400 страниц А4. Целая книга, только вместо глав в ней уроки, боты и игра.</p>
+  </div>
+</section>
+
+<!-- 3 PLAYTIME -->
+<section class="slide" data-i="3">
+  <div class="wrap">
+    <div class="tag in">Playtime</div>
+    <div class="num pulse in" style="--d:.05s"><span data-count="432">0</span><span class="red">Ч</span></div>
+    <p class="sub in" style="--d:.2s">чистого времени в игре. Если подряд — <b>18 суток без сна</b>.</p>
+    <div class="grid">
+      <div class="box stat pop" style="--d:.4s"><div class="v" data-count="75">0</div><div class="l">дней онлайн из 127</div></div>
+      <div class="box hot stat pop" style="--d:.55s"><div class="v"><span data-count="27">0</span> HIT</div><div class="l">комбо: 27 дней подряд без выходных</div></div>
+      <div class="box stat pop" style="--d:.7s"><div class="v" data-count="47">0</div><div class="l">сессий с агентом, 13 проектов</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 CHRONOTYPE -->
+<section class="slide" data-i="4">
+  <div class="wrap">
+    <div class="tag in">Прайм-тайм</div>
+    <div class="h in" style="--d:.05s">Пик формы — <span class="red">11:00</span></div>
+    <div class="eq" id="eq"></div>
+    <div class="eqx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+    <p class="sub in" style="--d:.35s">298 запросов в одиннадцатом часу. С 3 до 6 утра — ноль, это респаун. Зато <b>61 ночной рейд</b> после полуночи, последний в 02:03, про механику ребёрта.</p>
+  </div>
+</section>
+
+<!-- 5 LEADERBOARD -->
+<section class="slide" data-i="5">
+  <div class="wrap">
+    <div class="tag in">Топ квестов</div>
+    <div class="h in" style="--d:.05s">На что ушёл сезон</div>
+    <div class="lb" id="lb"></div>
+  </div>
+</section>
+
+<!-- 6 ROBLOX -->
+<section class="slide" data-i="6">
+  <div class="wrap">
+    <div class="tag in">Главный мир</div>
+    <div class="num pulse in" style="--d:.05s;font-size:clamp(84px,21vw,300px)">ROBLOX</div>
+    <p class="sub in" style="--d:.2s"><b>1 108 запросов</b>, 39% всего сезона. Новый курс PL Roblox 2026 и финальная игра. Агент жил прямо в Studio.</p>
+    <div class="grid">
+      <div class="box hot stat pop" style="--d:.4s"><div class="v" data-count="1576">0</div><div class="l">Luau-скриптов запущено в Studio</div></div>
+      <div class="box stat pop" style="--d:.5s"><div class="v" data-count="780">0</div><div class="l">скриншотов сцены</div></div>
+      <div class="box stat pop" style="--d:.6s"><div class="v" data-count="559">0</div><div class="l">запусков плейтеста</div></div>
+      <div class="box stat pop" style="--d:.7s"><div class="v" data-count="218">0</div><div class="l">3D-моделей сгенерировано</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 BOSS -->
+<section class="slide" data-i="7">
+  <div class="wrap">
+    <div class="tag in">Boss fight</div>
+    <div class="bossrow">
+      <div class="boss" id="boss"></div>
+      <div class="hp">
+        <div class="hpname">PL ROBLOX FINAL GAME</div>
+        <div class="hpbar"><i id="hp"></i></div>
+        <div class="mono dim" style="font-size:12px;margin-top:10px" id="hpt">HP 77.6 / 77.6 Ч</div>
+      </div>
+    </div>
+    <p class="sub in" style="--d:.2s">Самая длинная сессия сезона: <b>77,6 часа</b>, 248 запросов, 5 AI-ролей в пати — директор игры, гейм-дизайнер, программисты мира, покраски и UI.</p>
+    <div class="ko" id="ko">K.O.</div>
+  </div>
+</section>
+
+<!-- 8 LOOT -->
+<section class="slide" data-i="8">
+  <div class="wrap center">
+    <div class="tag">Legendary loot</div>
+    <div class="chest" id="chest"><div class="lid" id="lid"></div><div id="cbody"></div></div>
+    <div class="num pulse" style="font-size:clamp(76px,15vw,200px)"><span data-count="385929" data-delay="900">0</span></div>
+    <p class="sub">строк кода выпало в <b>1 833 файла</b>. Инвентарь по языкам:</p>
+    <div class="inv" id="inv"></div>
+  </div>
+</section>
+
+<!-- 9 PARTY -->
+<section class="slide" data-i="9">
+  <div class="wrap">
+    <div class="tag in">Твоя пати</div>
+    <div class="num pulse in" style="--d:.05s" data-count="469">0</div>
+    <div class="h in" style="--d:.15s">AI-агентов <span class="red">в бою</span></div>
+    <div class="army" id="army"></div>
+    <p class="sub in" style="--d:.4s">Они отправили друг другу <b>1 037 сообщений</b>. Ты больше не просишь — ты командуешь отрядом.</p>
+  </div>
+</section>
+
+<!-- 10 SKILL TREE -->
+<section class="slide" data-i="10">
+  <div class="wrap">
+    <div class="tag in">Дерево навыков</div>
+    <div class="h in" style="--d:.05s;font-size:clamp(36px,6vw,84px)">Как ты прокачался<br>в ИИ за <span class="red">4 месяца</span></div>
+    <div class="tree" id="tree"><div class="tline"><i id="tline"></i></div></div>
+  </div>
+</section>
+
+<!-- 11 AUTONOMY -->
+<section class="slide" data-i="11">
+  <div class="wrap">
+    <div class="tag in">Stats up</div>
+    <div class="num pulse in" style="--d:.05s">×3,3</div>
+    <div class="h in" style="--d:.15s;font-size:clamp(30px,5vw,68px)">автономности агента</div>
+    <p class="sub in" style="--d:.25s">В августе на один твой запрос агент делал <b>~10 действий</b>. В ноябре — <b>32</b>. Одна строчка от тебя, 32 шага от него.</p>
+    <div class="mini" id="mini"></div>
+  </div>
+</section>
+
+<!-- 12 RECORDS -->
+<section class="slide" data-i="12">
+  <div class="wrap">
+    <div class="tag in">New record</div>
+    <div class="grid one" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
+      <div class="box hot pop" style="--d:.1s"><div class="mono dim" style="font-size:11px;letter-spacing:.1em">РЕКОРД ДНЯ · 28.11</div><div class="num" style="font-size:clamp(90px,11vw,150px);margin:12px 0" data-count="165">0</div><div class="stat"><div class="l">запросов за день. 125 из них — уроки Minecraft для Crafter Lab</div></div></div>
+      <div class="box pop" style="--d:.25s"><div class="mono dim" style="font-size:11px;letter-spacing:.1em">РАЗГОН · НОЯБРЬ</div><div class="num red" style="font-size:clamp(90px,11vw,150px);margin:12px 0">×13</div><div class="stat"><div class="l">1 632 запроса за месяц — в 13 раз больше, чем в августе</div></div></div>
+      <div class="box pop" style="--d:.4s"><div class="mono dim" style="font-size:11px;letter-spacing:.1em">ЛЮБИМЫЙ ДЕНЬ</div><div class="num" style="font-size:clamp(66px,8vw,110px);margin:12px 0">ПЯТНИЦА</div><div class="stat"><div class="l">585 запросов. Суббота — 215, единственный день отдыха</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ACHIEVEMENTS -->
+<section class="slide" data-i="13">
+  <div class="wrap">
+    <div class="tag in">Achievements unlocked · 8/8</div>
+    <div class="ach" id="ach"></div>
+  </div>
+</section>
+
+<!-- 14 CHEAT CODES -->
+<section class="slide" data-i="14">
+  <div class="wrap">
+    <div class="tag in">Твои чит-коды</div>
+    <div class="codes" id="codes"></div>
+    <div class="rule in" style="--d:1.4s"></div>
+    <div class="in" style="--d:1.5s">
+      <div class="mono dim" style="font-size:11px;letter-spacing:.12em">ГЛАВНЫЙ ПЕРСОНАЖ СЕЗОНА</div>
+      <div class="h" style="margin-top:10px">Ученик <span class="red">×432</span></div>
+      <p class="sub dim" style="margin-top:10px">Чаще, чем Roblox. Всё это было для детей.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ENGINE -->
+<section class="slide" data-i="15">
+  <div class="wrap">
+    <div class="tag in">Под капотом</div>
+    <div class="h in" style="--d:.05s">Сколько выдал движок</div>
+    <div class="grid" id="engine"></div>
+    <p class="sub dim in" style="--d:1s">9 из 10 ответов — Opus 5.5. Больше всего коммитов в Kodland Launcher (57) и Community Bot (52).</p>
+  </div>
+</section>
+
+<!-- 16 FINAL -->
+<section class="slide" data-i="16">
+  <div class="wrap">
+    <div class="tag in">Game clear</div>
+    <div class="card in" style="--d:.1s">
+      <div class="rank pulse">S</div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="mono dim" style="font-size:11px;letter-spacing:.12em">КЛАСС ПЕРСОНАЖА</div>
+        <div class="h" style="font-size:clamp(40px,6vw,80px)">Режиссёр<br>AI-студии</div>
+        <div class="sheet">
+          <div>Уровень<b>LVL 5</b></div><div>Опыт<b>2 826 XP</b></div>
+          <div>Пати<b>469</b></div><div>Интеграций<b>19</b></div>
+          <div>Комбо<b>27 ДН</b></div><div>Коммитов<b>180</b></div>
+        </div>
+      </div>
+    </div>
+    <p class="sub in" style="--d:.3s">Ставишь задачу, собираешь команду агентов и требуешь, чтобы было «прям вау». Работает: курс, бот, лаунчер, уроки Minecraft и целая игра.</p>
+    <button class="again in" style="--d:.45s" id="bAgain">NEW GAME+ 2027 &gt;</button>
+    <p class="src in" style="--d:.6s">Данные: история сессий Claude Code с 04.08 по 09.12.2026 и git-логи 9 репозиториев. Часы — время между сообщениями с паузами до 15 минут. Строки кода — всё, что агент записал в файлы. Трек сгенерирован в браузере.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const PLAYER_NAME = 'PLAYER 1';          // впиши свой ник
+const BPM = 130, BEAT = 60 / BPM, STEP = BEAT / 4, BAR = BEAT * 4;
+// bars: сколько тактов длится слайд; energy: 1..3; drop: на входе в слайд бьёт дроп
+const SLIDES = [
+  {bars: 0, energy: 0},           // 0 title
+  {bars: 2, energy: 1},           // 1 loading (build)
+  {bars: 4, energy: 3, drop: 1},  // 2 prompts
+  {bars: 4, energy: 2},           // 3 playtime
+  {bars: 4, energy: 2},           // 4 chronotype
+  {bars: 4, energy: 2},           // 5 leaderboard
+  {bars: 4, energy: 3, drop: 1},  // 6 roblox
+  {bars: 4, energy: 2},           // 7 boss
+  {bars: 4, energy: 3, drop: 1},  // 8 loot
+  {bars: 4, energy: 2},           // 9 party
+  {bars: 6, energy: 1},           // 10 skill tree
+  {bars: 4, energy: 3, drop: 1},  // 11 autonomy
+  {bars: 4, energy: 2},           // 12 records
+  {bars: 4, energy: 2},           // 13 achievements
+  {bars: 4, energy: 2},           // 14 cheat codes
+  {bars: 4, energy: 2},           // 15 engine
+  {bars: 999, energy: 3, drop: 1} // 16 final
+];
+
+/* =========================================================
+   PIXEL SPRITES (monochrome + red)
+   ========================================================= */
+const PAL = {w:'#f2f0ea', y:'#f2f0ea', o:'#8d8a83', r:'#ff2a1a', g:'#5d5b56', b:'#4a4844', d:'#2c2c2c', k:'#0c0c0c'};
+const SPR = {
+  crown:['y....y....y','yy..yyy..yy','yyy.yyy.yyy','yyyyyyyyyyy','yrryyryyrry','yyyyyyyyyyy','ooooooooooo'],
+  flame:['...r....','...rr...','..rrr.r.','.rrwrrr.','.rwwrrr.','rrwwwwrr','rwwyywwr','rwwyyywr','.rwyyyw.','..rrrr..'],
+  skull:['...wwwwww...','..wwwwwwww..','.wwwwwwwwww.','.wwwwwwwwww.','.wwrrwwrrww.','.wwrrwwrrww.','.wwwwwwwwww.','..wwww.www..','...wwwwww...','...w.ww.w...','...wwwwww...'],
+  lid:['..dddddddddd..','.dbbbbbbbbbbd.','dbbbbbbbbbbbbd','dbbbbbbbbbbbbd','dddddddddddddd'],
+  body:['dddddrrrrddddd','dbbbbrrrrbbbbd','dbbbbbrrbbbbbd','dbbbbbbbbbbbbd','dbbbbbbbbbbbbd','dddddddddddddd'],
+  robot:['....ww....','....w.....','.wwwwwwww.','.wggggggw.','.wgrggrgw.','.wggggggw.','.wgwwwwgw.','.wwwwwwww.','..w....w..','.ww....ww.'],
+  moon:['..wwww..','.www....','www.....','www.....','www.....','www....w','.wwwwww.','..wwww..'],
+  glass:['wwwwwwww','.wrrrrw.','..wrrw..','...ww...','...ww...','..w..w..','.w.rr.w.','wrrrrrrw','wwwwwwww'],
+  eye:['..wwwwww..','.w......w.','w..rrrr..w','w.rrkkrr.w','w..rrrr..w','.w......w.','..wwwwww..'],
+  star:['....r....','....r....','...rrr...','rrrrrrrrr','.rrrrrrr.','..rrrrr..','..rr.rr..','.rr...rr.'],
+  sword:['.......ww','......www','.....www.','....www..','r..www...','.rrww....','..rr.....','.g.rr....','g...r....'],
+  heart:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...']
+};
+function spr(name, px){
+  const m = SPR[name], h = m.length, w = Math.max(...m.map(r => r.length));
+  let r = '';
+  m.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`; }));
+  return `<svg class="spr" viewBox="0 0 ${w} ${h}" width="${w*px}" height="${h*px}" aria-hidden="true">${r}</svg>`;
+}
+
+/* =========================================================
+   DATA → DOM
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('ru-RU');
+$('#pname').textContent = PLAYER_NAME;
+
+const HOURS = [42,12,7,0,0,0,7,66,94,188,254,298,251,228,155,172,148,201,171,150,121,108,101,52];
+$('#eq').innerHTML = HOURS.map((v,i) => `<i class="${i===11?'peak':v===0?'zero':''}" style="--s:${Math.max(.02,v/298).toFixed(3)};transition-delay:${(i*0.025).toFixed(3)}s"></i>`).join('');
+
+const LB = [['PL Roblox 2026 — новый курс',860],['Kodland Community Bot',461],['Sparks и Gamification',337],['Minecraft — уроки Crafter Lab',329],['Kodland Launcher',327],['PL Roblox Final Game',248]];
+$('#lb').innerHTML = LB.map((p,i) => `<div class="lbr in" style="--d:${.15+i*.1}s"><div class="rk">${i===0?spr('crown',4):String(i+1).padStart(2,'0')}</div><div><div class="lbn">${p[0]}</div><div class="lbt"><i data-w="${(p[1]/860*100).toFixed(1)}"></i></div></div><div class="lbv">${fmt(p[1])} XP</div></div>`).join('');
+
+$('#boss').innerHTML = spr('skull', 13);
+$('#lid').innerHTML = spr('lid', 16);
+$('#cbody').innerHTML = spr('body', 16);
+const INV = [['TypeScript',1223,1],['Markdown',1141,0],['Python',351,0],['C#',294,0],['HTML',247,0],['Luau / Lua',244,1],['JavaScript',188,0]];
+$('#inv').innerHTML = INV.map((it,i) => `<div class="item pop ${it[2]?'rare':''}" style="--d:${1.2+i*.1}s"><span class="n">${it[0]}</span><span class="q">×${fmt(it[1])}</span></div>`).join('');
+
+let a = '';
+for (let i = 0; i < 469; i++) a += `<i class="${i%13===0?'l':i%3===0?'v':''}" style="animation-delay:${(0.3+i*0.007).toFixed(3)}s"></i>`;
+$('#army').innerHTML = a;
+
+const TREE = [
+  ['1','04.08','Новичок','Первый квест: поднять project-service у себя на маке.','UNLOCK: ТЕРМИНАЛ · БРАУЗЕР'],
+  ['2','04.09','Строитель','Первый субагент. Kodland Launcher. Первые pull request.','UNLOCK: АГЕНТЫ-ПОМОЩНИКИ'],
+  ['3','25.10','Инженер миров','Агент залез в Roblox Studio и Blender и стал работать прямо в движке.','UNLOCK: ИГРОВЫЕ ДВИЖКИ'],
+  ['4','10.11','Дирижёр','Первый workflow. Агенты общаются друг с другом, уроки уходят прямо в платформу, Figma.','UNLOCK: МУЛЬТИАГЕНТНЫЕ КОМАНДЫ'],
+  ['5','02.12','Архитектор','Slack, Notion, Metabase, задачи по расписанию. ИИ внутри рабочих процессов.','UNLOCK: ИИ В ПРОЦЕССАХ КОМПАНИИ']
+];
+$('#tree').insertAdjacentHTML('beforeend', TREE.map(n => `<div class="node"><div class="orb">${n[0]}</div><div class="txt"><div class="dt">LVL ${n[0]} · ${n[1]}</div><div class="nm">${n[2]}</div><div class="ds">${n[3]}</div><div class="un">${n[4]}</div></div></div>`).join(''));
+
+const MINI = [
+  ['ДЕЙСТВИЙ АГЕНТА НА 1 ЗАПРОС', [9.8,6.0,17.8,32.0,11.5], v => String(v).replace('.',',')],
+  ['ИНТЕГРАЦИЙ (MCP) В РАБОТЕ', [1,1,8,19,19], v => v],
+  ['АГЕНТОВ ЗАПУЩЕНО', [0,6,34,360,69], v => v]
+];
+const MON = ['АВГ','СЕН','ОКТ','НОЯ','ДЕК*'];
+$('#mini').innerHTML = MINI.map((m,j) => { const mx = Math.max(...m[1]);
+  return `<div class="box pop" style="--d:${.4+j*.15}s"><div class="mtitle">${m[0]}</div><div class="bars">${m[1].map((v,i)=>`<div><em>${m[2](v)}</em><i class="${v===mx?'top':''}" data-h="${Math.max(3,v/mx*78).toFixed(1)}"></i><span>${MON[i]}</span></div>`).join('')}</div></div>`; }).join('')
+  + `<div class="mono dim" style="font-size:10px;grid-column:1/-1">* ДЕКАБРЬ — ПЕРВЫЕ 9 ДНЕЙ</div>`;
+
+const ACH = [
+  ['moon','НОЧНАЯ СОВА','61 запрос после полуночи'],
+  ['flame','КОМБО ×27','27 дней подряд в игре'],
+  ['glass','МАРАФОНЕЦ','77,6 часа в одной сессии'],
+  ['robot','ПОВЕЛИТЕЛЬ АГЕНТОВ','469 агентов в отряде'],
+  ['eye','РАЗВЕДЧИК','659 поисков в интернете'],
+  ['heart','ЧЕЛОВЕК «ДА»','75 ответов из одного слова'],
+  ['star','ВАУ-ФАКТОР','95 «вау» в запросах'],
+  ['sword','КОММИТЕР','180 коммитов в 9 репозиториях']
+];
+$('#ach').innerHTML = ACH.map(b => `<div class="badge"><div class="ic">${spr(b[0],5)}</div><div><div class="t">${b[1]}</div><div class="d">${b[2]}</div></div></div>`).join('');
+
+const CODES = [['Давай',286],['Сделай',163],['Круто',136],['Прям',106],['Плиз',101],['Вау',95],['Мега',47],['Спасибо',44]];
+$('#codes').innerHTML = CODES.map((c,i) => `<span class="code pop" style="--d:${.15+i*.12}s;font-size:${Math.round(26+Math.sqrt(c[1]/286)*48)}px">${c[0]}<sup>×${c[1]}</sup></span>`).join('');
+
+const ENG = [['37 960','команд в терминале',1],['6 013','прочитанных файлов',0],['659','поисков в интернете',0],['162 млн','токенов в ответах',0],['55 млрд','токенов контекста прочитано',0],['180','твоих коммитов',0]];
+$('#engine').innerHTML = ENG.map((e,i) => `<div class="box ${e[2]?'hot':''} stat pop" style="--d:${.15+i*.12}s"><div class="v">${e[0]}</div><div class="l">${e[1]}</div></div>`).join('');
+
+/* =========================================================
+   AUDIO — original Brazilian phonk, 130 BPM, A phrygian
+   (distorted 808, tamborzão drums, cowbell riff, vocal chops)
+   ========================================================= */
+let ctx, master, comp, drive, dlyIn, noise, muted = false;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// cowbell riff, 4 bars × 16 steps
+const BELL = [
+  81,0,0,81, 0,0,81,0, 79,0,77,0, 76,0,77,0,
+  76,0,0,76, 0,0,76,0, 77,0,76,0, 74,0,70,0,
+  81,0,0,81, 0,0,81,0, 84,0,82,0, 81,0,79,0,
+  77,0,0,77, 0,0,76,0, 74,0,72,0, 70,0,69,0];
+const ROOTS = [33, 29, 33, 34];          // A1 F1 A1 Bb1
+const KICKS = [0, 3, 6, 10, 13];         // tamborzão
+const PERC = [2, 7, 9, 11, 15];
+
+function curve(k){ const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); } return c; }
+function initAudio(){
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 8; comp.attack.value = .002; comp.release.value = .12;
+  master = ctx.createGain(); master.gain.value = .85; master.connect(comp); comp.connect(ctx.destination);
+  // drive bus for 808/kick: heavy saturation + post lowpass
+  drive = ctx.createGain(); drive.gain.value = 1.6;
+  const ws = ctx.createWaveShaper(); ws.curve = curve(28); ws.oversample = '4x';
+  const post = ctx.createBiquadFilter(); post.type = 'lowpass'; post.frequency.value = 4200;
+  const dg = ctx.createGain(); dg.gain.value = .55;
+  drive.connect(ws); ws.connect(post); post.connect(dg); dg.connect(master);
+  // short slap delay for bells/vox
+  dlyIn = ctx.createGain(); dlyIn.gain.value = .22;
+  const d = ctx.createDelay(1); d.delayTime.value = STEP * 3;
+  const fb = ctx.createGain(); fb.gain.value = .3;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000;
+  dlyIn.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(master);
+  noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const ch = noise.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+}
+function env(g, t, a, peak, dec){ g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+function nz(t, type, f, q, peak, dec, dest){
+  const s = ctx.createBufferSource(); s.buffer = noise; s.playbackRate.value = .8 + Math.random() * .4;
+  const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = ctx.createGain(); env(g, t, .001, peak, dec);
+  s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t); s.stop(t + dec + .05);
+}
+// the 808: kick and bass in one, pitch-dropped into the root, then crushed
+function k808(t, m, dur, hard){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(mtof(m + 36), t); o.frequency.exponentialRampToValueAtTime(mtof(m), t + .045);
+  const len = Math.min(dur, .9);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(hard ? 1 : .7, t + .003);
+  g.gain.setValueAtTime(hard ? 1 : .7, t + len * .55); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g); g.connect(hard ? drive : master); o.start(t); o.stop(t + len + .05);
+  nz(t, 'highpass', 2500, .7, hard ? .35 : .2, .012);
+}
+function clap(t, v=1){ nz(t,'bandpass',1500,1,.5*v,.015); nz(t+.01,'bandpass',1400,1,.45*v,.015); nz(t+.02,'bandpass',1200,.8,.65*v,.14); }
+function snare(t, v=1){ nz(t,'bandpass',2200,.6,.45*v,.09); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(240,t); o.frequency.exponentialRampToValueAtTime(160,t+.06); env(g,t,.001,.25*v,.08); o.connect(g); g.connect(master); o.start(t); o.stop(t+.12); }
+function hat(t, open, v=1){ nz(t,'highpass',open?7000:9000,.8,(open?.14:.1)*v,open?.18:.03); }
+function perc(t, f){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .03); env(g, t, .001, .22, .11); o.connect(g); g.connect(master); o.start(t); o.stop(t + .15); }
+function bell(t, m, dur, vol, filt){
+  const f = mtof(m), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  o1.type = o2.type = 'square'; o1.frequency.value = f; o2.frequency.value = f * 1.4815;
+  bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = .9;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt || 9000;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .002); g.gain.exponentialRampToValueAtTime(vol * .35, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o1.connect(bp); o2.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); g.connect(dlyIn);
+  o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02);
+}
+// vocal chop "ê!": breathy onset + sawtooth through three formants
+function vox(t, pitch){
+  nz(t, 'bandpass', 3200, 2, .18, .05);
+  const o = ctx.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(pitch * 1.12, t); o.frequency.exponentialRampToValueAtTime(pitch * .92, t + .22);
+  const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.5, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .26);
+  [[520,9,1],[1900,12,.7],[2600,14,.45]].forEach(([fr, q, amp]) => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = q;
+    const ga = ctx.createGain(); ga.gain.value = amp * 2.4; o.connect(bp); bp.connect(ga); ga.connect(g); });
+  g.connect(master); g.connect(dlyIn); o.start(t); o.stop(t + .3);
+}
+function subdrop(t){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(28, t + 1.1);
+  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2); o.connect(g); g.connect(drive); o.start(t); o.stop(t + 1.25);
+  nz(t, 'highpass', 3000, .4, .3, 1.4); }
+function riser(t, dur){
+  const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true;
+  const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 3; fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(8000, t + dur);
+  const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + dur * .95); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .05);
+}
+// sfx in the same palette
+function coin(t){ bell(t, 88, .12, .12); bell(t + .08, 93, .3, .12); }
+function lvlup(t){ [81,84,88,93].forEach((m,i) => bell(t + i * .055, m, .16, .1)); }
+function hitSfx(t){ nz(t,'lowpass',1200,1,.5,.1); k808(t, 40, .18, true); }
+function blip(){ if (!ctx) return; bell(ctx.currentTime + .01, 93, .06, .07); }
+
+/* =========================================================
+   SEQUENCER  (audio clock drives the slides)
+   ========================================================= */
+let started = false, cur = 0, audioSlide = 1, barInSlide = 0, step = 0, nextT = 0, timer = null, paused = false;
+const visQ = [];
+const atTime = (t, fn) => visQ.push({t, fn});
+
+function scheduler(){ while (nextT < ctx.currentTime + .14) { tick(step, nextT); nextT += STEP; step++; } }
+function tick(s, t){
+  const sib = s % 16, gbar = Math.floor(s / 16), ci = gbar % 4;
+  if (sib === 0 && s > 0) {
+    barInSlide++;
+    const sl = SLIDES[audioSlide];
+    if (barInSlide >= sl.bars && audioSlide < SLIDES.length - 1) {
+      audioSlide++; barInSlide = 0; const target = audioSlide;
+      atTime(t, () => show(target, false));
+    }
+  }
+  const sl = SLIDES[audioSlide], nx = SLIDES[audioSlide + 1], e = sl.energy;
+  const fill = nx && nx.drop && barInSlide === sl.bars - 1;
+  const gap = fill && sib >= 14;                       // silence right before the drop
+  if (sib === 0 && barInSlide === 0 && sl.drop) { subdrop(t); vox(t, 330); atTime(t, impact); }
+  if (fill && sib === 0) riser(t, BAR * .875);
+  if (gap) { if (sib === 14) vox(t, 300); return; }
+
+  const root = ROOTS[ci], nextKick = KICKS.find(k => k > sib), len = ((nextKick ?? 16) - sib) * STEP;
+  // drums
+  if (e >= 2 && KICKS.includes(sib)) { k808(t, root, len, e === 3); if (sib === 0 || sib === 6 || sib === 10) atTime(t, pulse); }
+  if (e === 1 && sib === 0) { k808(t, root, BEAT * 2, false); atTime(t, pulse); }
+  if (e === 1 && sib === 8) atTime(t, pulse);
+  if (fill) { if (sib % 2 === 0 || sib > 9) snare(t, .35 + sib / 24); }
+  else if (sib === 4 || sib === 12) { clap(t, e === 1 ? .6 : 1); if (e >= 2) snare(t, .5); }
+  if (e >= 2 && !fill && ci === 3 && sib === 14) snare(t, .8);
+  if (sib % 2 === 0) hat(t, sib % 8 === 6 && e >= 2, e === 1 ? .6 : 1);
+  if (e === 3 && sib % 2 === 1) hat(t, false, .5);
+  if (e >= 2 && PERC.includes(sib)) perc(t, sib % 4 === 3 ? 330 : 220);
+  // cowbell riff
+  const bm = BELL[ci * 16 + sib];
+  if (bm) {
+    bell(t, bm, e === 3 ? .22 : .16, e === 1 ? .1 : .13, e === 1 ? 1600 : 9000);
+    if (e === 3) bell(t, bm - 12, .2, .07);
+  }
+  // vocal chops in the drop
+  if (e === 3 && ((ci === 1 && sib === 0) || (ci === 3 && sib === 8))) vox(t, ci === 1 ? 330 : 294);
+}
+
+/* =========================================================
+   SLIDE CONTROL
+   ========================================================= */
+const slides = [...document.querySelectorAll('.slide')];
+const N = slides.length;
+$('#segs').innerHTML = slides.slice(1).map(() => '<div class="seg"><i></i></div>').join('');
+const segs = [...document.querySelectorAll('.seg')];
+let slideTimers = [];
+const later = (ms, fn) => slideTimers.push(setTimeout(fn, ms));
+
+function show(i, manual){
+  i = Math.max(1, Math.min(N - 1, i));
+  if (manual) { audioSlide = i; barInSlide = -1; }
+  slideTimers.forEach(clearTimeout); slideTimers = []; $('#toast').classList.remove('on');
+  slides[cur].classList.remove('active');
+  cur = i;
+  const el = slides[i];
+  void el.offsetWidth;
+  el.classList.add('active'); el.scrollTop = 0;
+  segs.forEach((s, k) => { s.classList.remove('run','done'); const f = s.firstChild; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+    if (k < i - 1) s.classList.add('done');
+    if (k === i - 1) { s.classList.add('run'); f.style.animationDuration = (SLIDES[i].bars < 99 ? SLIDES[i].bars * BAR : 1) + 's'; } });
+  document.body.classList.toggle('last', i === N - 1);
+  $('#stg').textContent = String(i).padStart(2, '0') + '/' + String(N - 1).padStart(2, '0');
+  $('#bgnum').textContent = String(i).padStart(2, '0');
+  const lv = i >= 10 ? 5 : i >= 7 ? 4 : i >= 5 ? 3 : i >= 3 ? 2 : 1;
+  $('#lvl').textContent = 'LVL ' + lv;
+  $('#xp').style.width = Math.round(i / (N - 1) * 100) + '%';
+  el.querySelectorAll('[data-count]').forEach(n => countUp(n));
+  enter(i, el);
+}
+function countUp(n){
+  const to = +n.dataset.count, delay = +(n.dataset.delay || 120), dur = to > 1000 ? 1400 : 1000;
+  n.textContent = '0';
+  later(delay, () => { const t0 = performance.now();
+    const f = now => { const p = Math.min(1, (now - t0) / dur), v = Math.round(to * (1 - Math.pow(2, -10 * p)));
+      n.textContent = fmt(p >= 1 ? to : v); if (p < 1 && slides[cur].contains(n)) requestAnimationFrame(f); };
+    requestAnimationFrame(f); });
+}
+function impact(){
+  const st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+  const fl = $('#flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+}
+let pulseT;
+function pulse(){ document.body.classList.add('beat'); clearTimeout(pulseT); pulseT = setTimeout(() => document.body.classList.remove('beat'), 110); }
+function toast(icon, text){ $('#toastIc').innerHTML = spr(icon, 3); $('#toastTx').textContent = text; const t = $('#toast'); t.classList.add('on'); later(1900, () => t.classList.remove('on')); }
+const beatAt = n => { const base = nextT - ((step % 4) * STEP); return base + n * BEAT; };
+
+function enter(i, el){
+  if (i === 1) runTerm();
+  if (i === 3) later(1400, () => toast('flame', 'КОМБО ×27'));
+  if (i === 5) later(250, () => el.querySelectorAll('.lbt i').forEach(b => b.style.width = b.dataset.w + '%'));
+  if (i === 7) runBoss();
+  if (i === 8) runLoot();
+  if (i === 10) runTree();
+  if (i === 11) later(450, () => el.querySelectorAll('.bars i').forEach(b => b.style.height = b.dataset.h + '%'));
+  if (i === 13) runAch();
+  if (i !== 5) document.querySelectorAll('.lbt i').forEach(b => b.style.width = '0');
+  if (i !== 11) document.querySelectorAll('.bars i').forEach(b => b.style.height = '0');
+}
+function runTerm(){
+  const L = [
+    ['> load save --season 2026', 'c'],
+    ['  сессий найдено ........ 47', ''],
+    ['  запросов .............. 2 826', ''],
+    ['  агентов в отряде ...... 469', ''],
+    ['  интеграций ............ 19', ''],
+    ['  босс .................. обнаружен', 'p'],
+    ['> OK. ГОТОВО К ЗАПУСКУ', 'ok']];
+  const t = $('#term'); t.innerHTML = '<span class="cursor"></span>';
+  L.forEach((l, k) => later(150 + k * 430, () => { t.querySelector('.cursor')?.remove();
+    t.insertAdjacentHTML('beforeend', `<span class="${l[1]}">${l[0]}</span>\n<span class="cursor"></span>`); blip(); }));
+}
+function runBoss(){
+  const hp = $('#hp'), ht = $('#hpt'), boss = $('#boss'), ko = $('#ko');
+  hp.style.width = '100%'; ko.classList.remove('on'); ht.textContent = 'HP 77.6 / 77.6 Ч';
+  const hits = 12, dmg = ['-CRIT','-24 ЗАПРОСА','-LUAU','-PLAYTEST','-6.4 Ч','-UI','-COMBO','-MESH','-FIX','-BUILD','-LVL','-FINISH'];
+  for (let k = 1; k <= hits; k++) {
+    const t = beatAt(k + 1);
+    if (ctx) hitSfx(t);
+    atTime(t, () => { if (cur !== 7) return; const left = Math.max(0, 1 - k / hits);
+      hp.style.width = (left * 100).toFixed(1) + '%'; ht.textContent = 'HP ' + (77.6 * left).toFixed(1) + ' / 77.6 Ч';
+      boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit');
+      const d = document.createElement('div'); d.className = 'dmg'; d.textContent = dmg[k - 1];
+      d.style.left = (10 + Math.random() * 60) + '%'; d.style.top = (Math.random() * 40) + '%'; boss.appendChild(d); setTimeout(() => d.remove(), 800);
+      if (k === hits) { ko.classList.add('on'); impact(); } });
+  }
+  if (ctx) { const tEnd = beatAt(hits + 1); subdrop(tEnd); vox(tEnd + .05, 330); }
+}
+function runLoot(){
+  const c = $('#chest'); c.classList.remove('open');
+  const t = beatAt(2); if (ctx) { lvlup(t); coin(t + .3); }
+  atTime(t, () => { if (cur === 8) c.classList.add('open'); });
+}
+function runTree(){
+  const nodes = [...document.querySelectorAll('.node')], line = $('#tline');
+  nodes.forEach(n => n.classList.remove('on')); line.style.width = '0'; line.style.setProperty('--h', '0');
+  nodes.forEach((n, k) => { const t = beatAt(2 + k * 4); if (ctx) lvlup(t);
+    atTime(t, () => { if (cur !== 10) return; n.classList.add('on'); const p = k / (nodes.length - 1) * 100;
+      line.style.width = p + '%'; line.style.setProperty('--h', p + '%');
+      if (k === nodes.length - 1) toast('star', 'LEVEL UP · LVL 5'); }); });
+}
+function runAch(){
+  const b = [...document.querySelectorAll('.badge')]; b.forEach(x => x.classList.remove('on'));
+  b.forEach((x, k) => { const t = beatAt(1 + k * 1.5); if (ctx) coin(t); atTime(t, () => { if (cur === 13) x.classList.add('on'); }); });
+}
+
+/* ---------- loop ---------- */
+function frame(){
+  if (ctx) { const now = ctx.currentTime; for (let k = visQ.length - 1; k >= 0; k--) if (visQ[k].t <= now) { const q = visQ.splice(k, 1)[0]; q.fn(); } }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+function start(){
+  if (started) return; started = true;
+  initAudio(); document.body.classList.add('started');
+  step = 0; nextT = ctx.currentTime + .08; audioSlide = 1; barInSlide = 0;
+  timer = setInterval(scheduler, 25); scheduler();
+  show(1, false);
+}
+function go(d){ if (!started) return start(); visQ.length = 0; blip(); show(cur + d, true); }
+function setPause(p){ if (!started) return; paused = p; document.body.classList.toggle('paused', p);
+  $('#bPause').textContent = p ? '>' : 'II'; p ? ctx.suspend() : ctx.resume(); }
+function setMute(m){ muted = m; if (master) master.gain.value = m ? 0 : .85; $('#bMute').textContent = m ? 'OFF' : 'SND'; }
+$('#bStart').addEventListener('click', e => { e.stopPropagation(); start(); });
+$('#bAgain').addEventListener('click', e => { e.stopPropagation(); visQ.length = 0; show(1, true); });
+$('#bPause').addEventListener('click', e => { e.stopPropagation(); setPause(!paused); });
+$('#bMute').addEventListener('click', e => { e.stopPropagation(); setMute(!muted); });
+$('#stage').addEventListener('click', e => { if (!started) return start(); if (paused) return setPause(false); go(e.clientX < innerWidth / 3 ? -1 : 1); });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  else if (e.key === ' ') { e.preventDefault(); started ? setPause(!paused) : start(); }
+  else if (e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') setMute(!muted);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && started && !paused) setPause(true); });
+</script>
+</body>
+</html>
