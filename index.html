@@ -199,10 +199,14 @@ body.beat .active .eq i{transform:scaleY(calc(var(--s) * 1.1))}
   padding:10px 14px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;letter-spacing:.1em;transform:translateX(130%);transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
 .toast.on{transform:none}
 
-/* cheat codes */
-.codes{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
-.code{font-family:'Fira Sans Extra Condensed',sans-serif;font-weight:900;text-transform:uppercase;padding:8px 14px;border:1px solid #4a4844;line-height:1}
-.code sup{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--red);margin-left:8px;vertical-align:.9em}
+/* work style */
+.mix{display:flex;height:18px;margin-top:12px;gap:3px}
+.mix i{display:block;height:100%;width:0;background:#4a4844;transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.mix i.k{background:var(--ink)} .mix i.r{background:var(--red)}
+.mixl{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:13px;color:var(--gray);font-weight:600}
+.mixl span{display:flex;align-items:center;gap:8px}
+.mixl span::before{content:"";width:10px;height:10px;background:var(--c)}
+.mixl b{color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px}
 
 /* final */
 .card{border:1px solid var(--line);border-top:4px solid var(--red);background:var(--panel);padding:clamp(18px,3vw,32px);display:grid;gap:26px;grid-template-columns:auto minmax(0,1fr);align-items:center}
@@ -413,17 +417,23 @@ body.beat .active .eq i{transform:scaleY(calc(var(--s) * 1.1))}
   </div>
 </section>
 
-<!-- 14 CHEAT CODES -->
+<!-- 14 WORK STYLE -->
 <section class="slide" data-i="14">
   <div class="wrap">
-    <div class="tag in">Твои чит-коды</div>
-    <div class="codes" id="codes"></div>
-    <div class="rule in" style="--d:1.4s"></div>
-    <div class="in" style="--d:1.5s">
-      <div class="mono dim" style="font-size:11px;letter-spacing:.12em">ГЛАВНЫЙ ПЕРСОНАЖ СЕЗОНА</div>
-      <div class="h" style="margin-top:10px">Ученик <span class="red">×432</span></div>
-      <p class="sub dim" style="margin-top:10px">Чаще, чем Roblox. Всё это было для детей.</p>
+    <div class="tag in">Как ты ставишь задачи</div>
+    <div class="h in" style="--d:.05s;font-size:clamp(36px,6vw,84px)">Коротко, с контекстом<br>и <span class="red">с проверкой</span></div>
+    <div class="grid">
+      <div class="box stat pop" style="--d:.3s"><div class="v"><span data-count="72">0</span> зн.</div><div class="l">медианная длина запроса: одна чёткая мысль</div></div>
+      <div class="box stat pop" style="--d:.42s"><div class="v" data-count="109">0</div><div class="l">подробных брифов длиннее 1 000 знаков, самый большой — 17 224</div></div>
+      <div class="box stat pop" style="--d:.54s"><div class="v" data-count="252">0</div><div class="l">раза приложил скриншот или документ вместо пересказа</div></div>
+      <div class="box hot stat pop" style="--d:.66s"><div class="v" data-count="224">0</div><div class="l">запроса с просьбой проверить результат</div></div>
     </div>
+    <div class="in" style="--d:.9s">
+      <div class="mtitle">ИЗ ЧЕГО СОСТОЯЛ ДИАЛОГ С АГЕНТОМ</div>
+      <div class="mix" id="mix"></div>
+      <div class="mixl" id="mixl"></div>
+    </div>
+    <p class="sub dim in" style="--d:1.2s">В центре всего — <b>ученик</b>: 432 упоминания в запросах, чаще, чем Roblox.</p>
   </div>
 </section>
 
@@ -483,7 +493,7 @@ const SLIDES = [
   {bars: 4, energy: 3, drop: 1},  // 11 autonomy
   {bars: 4, energy: 2},           // 12 records
   {bars: 4, energy: 2},           // 13 achievements
-  {bars: 4, energy: 2},           // 14 cheat codes
+  {bars: 4, energy: 2},           // 14 work style
   {bars: 4, energy: 2},           // 15 engine
   {bars: 999, energy: 3, drop: 1} // 16 final
 ];
@@ -567,8 +577,10 @@ const ACH = [
 ];
 $('#ach').innerHTML = ACH.map(b => `<div class="badge"><div class="ic">${spr(b[0],5)}</div><div><div class="t">${b[1]}</div><div class="d">${b[2]}</div></div></div>`).join('');
 
-const CODES = [['Давай',286],['Сделай',163],['Круто',136],['Прям',106],['Плиз',101],['Вау',95],['Мега',47],['Спасибо',44]];
-$('#codes').innerHTML = CODES.map((c,i) => `<span class="code pop" style="--d:${.15+i*.12}s;font-size:${Math.round(26+Math.sqrt(c[1]/286)*48)}px">${c[0]}<sup>×${c[1]}</sup></span>`).join('');
+const MIX = [['подтверждения и короткие ответы',512,'#4a4844',''],['рабочие задачи до 300 знаков',1997,'#f2f0ea','k'],['развёрнутые задачи',249,'#8d8a83',''],['брифы от 1 000 знаков',109,'#ff2a1a','r']];
+const MIXT = MIX.reduce((x, m) => x + m[1], 0);
+$('#mix').innerHTML = MIX.map(m => `<i class="${m[3]}" style="${m[3]?'':'background:'+m[2]}" data-w="${(m[1]/MIXT*100).toFixed(2)}"></i>`).join('');
+$('#mixl').innerHTML = MIX.map(m => `<span style="--c:${m[2]}">${m[0]} <b>${fmt(m[1])}</b></span>`).join('');
 
 const ENG = [['37 960','команд в терминале',1],['6 013','прочитанных файлов',0],['659','поисков в интернете',0],['162 млн','токенов в ответах',0],['55 млрд','токенов контекста прочитано',0],['180','твоих коммитов',0]];
 $('#engine').innerHTML = ENG.map((e,i) => `<div class="box ${e[2]?'hot':''} stat pop" style="--d:${.15+i*.12}s"><div class="v">${e[0]}</div><div class="l">${e[1]}</div></div>`).join('');
@@ -767,6 +779,8 @@ function enter(i, el){
   if (i === 10) runTree();
   if (i === 11) later(450, () => el.querySelectorAll('.bars i').forEach(b => b.style.height = b.dataset.h + '%'));
   if (i === 13) runAch();
+  if (i === 14) later(900, () => el.querySelectorAll('.mix i').forEach(b => b.style.width = b.dataset.w + '%'));
+  if (i !== 14) document.querySelectorAll('.mix i').forEach(b => b.style.width = '0');
   if (i !== 5) document.querySelectorAll('.lbt i').forEach(b => b.style.width = '0');
   if (i !== 11) document.querySelectorAll('.bars i').forEach(b => b.style.height = '0');
 }
