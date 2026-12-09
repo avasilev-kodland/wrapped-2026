@@ -584,7 +584,7 @@ $('#engine').innerHTML = ENG.map((e,i) => `<div class="box ${e[2]?'hot':''} stat
    AUDIO — original Brazilian phonk, 130 BPM, A phrygian
    (distorted 808, tamborzão drums, cowbell riff, vocal chops)
    ========================================================= */
-let ctx, master, comp, drive, dlyIn, noise, muted = false;
+let ctx, master, comp, drive, dlyIn, noise, B, muted = false;
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // cowbell riff, 4 bars × 16 steps
 const BELL = [
@@ -615,13 +615,29 @@ function initAudio(){
   dlyIn.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(master);
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const ch = noise.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  B = makeBus();
+}
+// every sound goes through the current slide's bus; switching slides by hand
+// fades the old bus out, so anything already queued for later (boss hits,
+// coins, risers, 808 tails) never reaches the next slide
+function makeBus(){
+  const m = ctx.createGain(), d = ctx.createGain(), y = ctx.createGain();
+  m.connect(master); d.connect(drive); y.connect(dlyIn);
+  return {m, d, y};
+}
+function swapBus(){
+  if (!ctx) return;
+  const old = B, t = ctx.currentTime;
+  [old.m, old.d, old.y].forEach(g => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .03); });
+  setTimeout(() => [old.m, old.d, old.y].forEach(g => g.disconnect()), 120);
+  B = makeBus();
 }
 function env(g, t, a, peak, dec){ g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
 function nz(t, type, f, q, peak, dec, dest){
   const s = ctx.createBufferSource(); s.buffer = noise; s.playbackRate.value = .8 + Math.random() * .4;
   const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
   const g = ctx.createGain(); env(g, t, .001, peak, dec);
-  s.connect(fl); fl.connect(g); g.connect(dest || master); s.start(t); s.stop(t + dec + .05);
+  s.connect(fl); fl.connect(g); g.connect(dest || B.m); s.start(t); s.stop(t + dec + .05);
 }
 // the 808: kick and bass in one, pitch-dropped into the root, then crushed
 function k808(t, m, dur, hard){
@@ -630,20 +646,20 @@ function k808(t, m, dur, hard){
   const len = Math.min(dur, .9);
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(hard ? 1 : .7, t + .003);
   g.gain.setValueAtTime(hard ? 1 : .7, t + len * .55); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-  o.connect(g); g.connect(hard ? drive : master); o.start(t); o.stop(t + len + .05);
+  o.connect(g); g.connect(hard ? B.d : B.m); o.start(t); o.stop(t + len + .05);
   nz(t, 'highpass', 2500, .7, hard ? .35 : .2, .012);
 }
 function clap(t, v=1){ nz(t,'bandpass',1500,1,.5*v,.015); nz(t+.01,'bandpass',1400,1,.45*v,.015); nz(t+.02,'bandpass',1200,.8,.65*v,.14); }
-function snare(t, v=1){ nz(t,'bandpass',2200,.6,.45*v,.09); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(240,t); o.frequency.exponentialRampToValueAtTime(160,t+.06); env(g,t,.001,.25*v,.08); o.connect(g); g.connect(master); o.start(t); o.stop(t+.12); }
+function snare(t, v=1){ nz(t,'bandpass',2200,.6,.45*v,.09); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(240,t); o.frequency.exponentialRampToValueAtTime(160,t+.06); env(g,t,.001,.25*v,.08); o.connect(g); g.connect(B.m); o.start(t); o.stop(t+.12); }
 function hat(t, open, v=1){ nz(t,'highpass',open?7000:9000,.8,(open?.14:.1)*v,open?.18:.03); }
-function perc(t, f){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .03); env(g, t, .001, .22, .11); o.connect(g); g.connect(master); o.start(t); o.stop(t + .15); }
+function perc(t, f){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .03); env(g, t, .001, .22, .11); o.connect(g); g.connect(B.m); o.start(t); o.stop(t + .15); }
 function bell(t, m, dur, vol, filt){
   const f = mtof(m), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
   o1.type = o2.type = 'square'; o1.frequency.value = f; o2.frequency.value = f * 1.4815;
   bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = .9;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt || 9000;
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .002); g.gain.exponentialRampToValueAtTime(vol * .35, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o1.connect(bp); o2.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); g.connect(dlyIn);
+  o1.connect(bp); o2.connect(bp); bp.connect(lp); lp.connect(g); g.connect(B.m); g.connect(B.y);
   o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02);
 }
 // vocal chop "ê!": breathy onset + sawtooth through three formants
@@ -654,16 +670,16 @@ function vox(t, pitch){
   const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.5, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .26);
   [[520,9,1],[1900,12,.7],[2600,14,.45]].forEach(([fr, q, amp]) => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = q;
     const ga = ctx.createGain(); ga.gain.value = amp * 2.4; o.connect(bp); bp.connect(ga); ga.connect(g); });
-  g.connect(master); g.connect(dlyIn); o.start(t); o.stop(t + .3);
+  g.connect(B.m); g.connect(B.y); o.start(t); o.stop(t + .3);
 }
 function subdrop(t){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(28, t + 1.1);
-  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2); o.connect(g); g.connect(drive); o.start(t); o.stop(t + 1.25);
+  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2); o.connect(g); g.connect(B.d); o.start(t); o.stop(t + 1.25);
   nz(t, 'highpass', 3000, .4, .3, 1.4); }
 function riser(t, dur){
   const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true;
   const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 3; fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(8000, t + dur);
   const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + dur * .95); g.gain.linearRampToValueAtTime(0, t + dur);
-  s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .05);
+  s.connect(fl); fl.connect(g); g.connect(B.m); s.start(t); s.stop(t + dur + .05);
 }
 // sfx in the same palette
 function coin(t){ bell(t, 88, .12, .12); bell(t + .08, 93, .3, .12); }
@@ -729,7 +745,7 @@ const later = (ms, fn) => slideTimers.push(setTimeout(fn, ms));
 
 function show(i, manual){
   i = Math.max(1, Math.min(N - 1, i));
-  if (manual) { audioSlide = i; barInSlide = -1; }
+  if (manual) { audioSlide = i; barInSlide = -1; swapBus(); }
   slideTimers.forEach(clearTimeout); slideTimers = []; $('#toast').classList.remove('on');
   slides[cur].classList.remove('active');
   cur = i;
@@ -839,7 +855,7 @@ function start(){
   timer = setInterval(scheduler, 25); scheduler();
   show(1, false);
 }
-function go(d){ if (!started) return start(); visQ.length = 0; blip(); show(cur + d, true); }
+function go(d){ if (!started) return start(); visQ.length = 0; show(cur + d, true); blip(); }
 function setPause(p){ if (!started) return; paused = p; document.body.classList.toggle('paused', p);
   $('#bPause').textContent = p ? '>' : 'II'; p ? ctx.suspend() : ctx.resume(); }
 function setMute(m){ muted = m; if (master) master.gain.value = m ? 0 : .85; $('#bMute').textContent = m ? 'OFF' : 'SND'; }
